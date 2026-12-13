@@ -2,7 +2,14 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Филамент" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>Учет филамента для 3D-печати</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,6 +26,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button id="installPwaBtn" class="btn btn-secondary hidden" title="Установить как приложение">📲 Установить</button>
         <button id="themeToggleBtn" class="btn btn-secondary icon-btn" title="Переключить тему" aria-label="Переключить тему">🌙</button>
         <span id="syncStatus" class="sync-badge offline">Локальный режим</span>
         <button id="authOpenBtn" class="btn btn-primary">Войти / Облако</button>

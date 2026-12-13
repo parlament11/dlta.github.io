@@ -8,19 +8,61 @@ const LOCAL_STORAGE_KEY = "filament_tracker_spools_v1";
 const THEME_STORAGE_KEY = "filament_tracker_theme";
 
 // ==========================================
+// РЕГИСТРАЦИЯ PWA (SERVICE WORKER И КНОПКА УСТАНОВКИ)
+// ==========================================
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+      console.warn("SW registration failed:", err);
+    });
+  });
+}
+
+let deferredInstallPrompt = null;
+const installPwaBtn = document.getElementById("installPwaBtn");
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (installPwaBtn) {
+    installPwaBtn.classList.remove("hidden");
+  }
+});
+
+if (installPwaBtn) {
+  installPwaBtn.addEventListener("click", async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === "accepted") {
+      installPwaBtn.classList.add("hidden");
+    }
+    deferredInstallPrompt = null;
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  if (installPwaBtn) installPwaBtn.classList.add("hidden");
+  deferredInstallPrompt = null;
+});
+
+// ==========================================
 // УПРАВЛЕНИЕ ТЕМОЙ (СВЕТЛАЯ / ТЕМНАЯ)
 // ==========================================
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 
 function applyTheme(theme) {
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (theme === "dark") {
     document.documentElement.setAttribute("data-theme", "dark");
     themeToggleBtn.textContent = "☀️";
     themeToggleBtn.title = "Включить светлую тему";
+    if (metaTheme) metaTheme.setAttribute("content", "#1e293b");
   } else {
     document.documentElement.removeAttribute("data-theme");
     themeToggleBtn.textContent = "🌙";
     themeToggleBtn.title = "Включить темную тему";
+    if (metaTheme) metaTheme.setAttribute("content", "#2563eb");
   }
   localStorage.setItem(THEME_STORAGE_KEY, theme);
 }
