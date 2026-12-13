@@ -5,138 +5,194 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Учет филамента для 3D-печати</title>
   <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="container topbar__inner">
-      <div>
-        <h1>Учет филамента</h1>
-        <p class="subtitle">Локальный менеджер катушек пластика для 3D-печати</p>
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-icon">🧵</span>
+        <div>
+          <h1>Учет филамента</h1>
+          <p class="subtitle">Склад катушек 3D-пластика</p>
+        </div>
       </div>
-      <div class="topbar__actions">
-        <button id="exportBtn" class="btn btn--secondary" type="button">Экспорт JSON</button>
-        <label class="btn btn--secondary file-label">
+
+      <div class="topbar-actions">
+        <span id="syncStatus" class="sync-badge offline">Локальный режим</span>
+        <button id="authOpenBtn" class="btn btn-primary">Войти / Облако</button>
+        <button id="exportBtn" class="btn btn-secondary">Экспорт JSON</button>
+        <label class="btn btn-secondary file-label">
           Импорт JSON
-          <input id="importInput" type="file" accept=".json" hidden />
+          <input type="file" id="importInput" accept=".json" hidden />
         </label>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="stats" aria-label="Общая статистика">
+    <!-- Сводная статистика -->
+    <section class="stats-grid">
       <div class="stat-card">
-        <span class="stat-card__label">Всего катушек</span>
-        <strong id="statTotalSpools" class="stat-card__value">0</strong>
+        <span class="stat-label">Всего катушек</span>
+        <strong class="stat-value" id="statSpools">0</strong>
       </div>
       <div class="stat-card">
-        <span class="stat-card__label">Общий остаток (г)</span>
-        <strong id="statTotalWeight" class="stat-card__value">0 г</strong>
+        <span class="stat-label">Общий остаток</span>
+        <strong class="stat-value" id="statTotalWeight">0 г</strong>
       </div>
       <div class="stat-card">
-        <span class="stat-card__label">Заканчиваются (&lt; 200 г)</span>
-        <strong id="statLowSpools" class="stat-card__value">0</strong>
+        <span class="stat-label">Заканчиваются (&lt; 200 г)</span>
+        <strong class="stat-value warn" id="statLowSpools">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Популярный материал</span>
+        <strong class="stat-value" id="statTopMaterial">—</strong>
       </div>
     </section>
 
-    <section class="card">
+    <!-- Добавление новой катушки -->
+    <section class="card form-section">
       <h2>Добавить катушку</h2>
-      <form id="spoolForm" class="form-grid">
-        <label>
-          <span>Производитель</span>
-          <input type="text" id="brand" placeholder="Например: eSUN, Bestfilament" required />
-        </label>
-        <label>
-          <span>Материал</span>
+      <form id="addSpoolForm" class="spool-form">
+        <div class="form-group">
+          <label for="brand">Производитель</label>
+          <input type="text" id="brand" placeholder="Например: Bestfilament, eSUN" required />
+        </div>
+
+        <div class="form-group">
+          <label for="material">Тип пластика</label>
           <select id="material" required>
             <option value="PLA">PLA</option>
             <option value="PETG">PETG</option>
             <option value="ABS">ABS</option>
             <option value="ASA">ASA</option>
-            <option value="TPU">TPU</option>
-            <option value="NYLON">NYLON</option>
+            <option value="TPU">TPU (Flex)</option>
+            <option value="Nylon">Nylon (PA)</option>
             <option value="PC">PC</option>
             <option value="Другой">Другой</option>
           </select>
-        </label>
-        <label>
-          <span>Цвет (название)</span>
-          <input type="text" id="colorName" placeholder="Черный, Белый, Синий..." required />
-        </label>
-        <label>
-          <span>Оттенок</span>
+        </div>
+
+        <div class="form-group">
+          <label for="colorName">Название цвета</label>
+          <input type="text" id="colorName" placeholder="Черный матовый" required />
+        </div>
+
+        <div class="form-group color-picker-group">
+          <label for="colorHex">Оттенок</label>
           <input type="color" id="colorHex" value="#2563eb" />
-        </label>
-        <label>
-          <span>Начальный вес нетто (г)</span>
-          <input type="number" id="initialWeight" min="1" step="1" value="1000" required />
-        </label>
-        <label>
-          <span>Текущий остаток (г)</span>
-          <input type="number" id="remainingWeight" min="0" step="1" value="1000" required />
-        </label>
-        <label>
-          <span>Температура сопла (°C)</span>
-          <input type="text" id="tempNozzle" placeholder="210" />
-        </label>
-        <label>
-          <span>Температура стола (°C)</span>
+        </div>
+
+        <div class="form-group">
+          <label for="initialWeight">Начальный вес (г)</label>
+          <input type="number" id="initialWeight" value="1000" min="1" max="10000" required />
+        </div>
+
+        <div class="form-group">
+          <label for="remainingWeight">Текущий остаток (г)</label>
+          <input type="number" id="remainingWeight" value="1000" min="0" max="10000" required />
+        </div>
+
+        <div class="form-group">
+          <label for="tempNozzle">Сопло (°C)</label>
+          <input type="text" id="tempNozzle" placeholder="210-220" />
+        </div>
+
+        <div class="form-group">
+          <label for="tempBed">Стол (°C)</label>
           <input type="text" id="tempBed" placeholder="60" />
-        </label>
-        <label class="form-grid__full">
-          <span>Заметки (место хранения, сушка, профиль)</span>
-          <input type="text" id="notes" placeholder="Коробка №2, сушить при 50°C" />
-        </label>
-        <div class="form-grid__full form-actions">
-          <button type="submit" class="btn btn--primary">Добавить катушку</button>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="notes">Заметка (необязательно)</label>
+          <input type="text" id="notes" placeholder="Сушить 4 часа перед печатью, катушка №3..." />
+        </div>
+
+        <div class="form-actions full-width">
+          <button type="submit" class="btn btn-primary">+ Добавить в базу</button>
         </div>
       </form>
     </section>
 
-    <section class="card">
-      <div class="toolbar">
-        <h2>Мои катушки</h2>
-        <div class="filters">
-          <input type="search" id="searchInput" placeholder="Поиск по бренду, цвету, заметке..." />
-          <select id="filterMaterial">
-            <option value="ALL">Все материалы</option>
-            <option value="PLA">PLA</option>
-            <option value="PETG">PETG</option>
-            <option value="ABS">ABS</option>
-            <option value="ASA">ASA</option>
-            <option value="TPU">TPU</option>
-            <option value="NYLON">NYLON</option>
-            <option value="PC">PC</option>
-            <option value="Другой">Другой</option>
-          </select>
-          <select id="sortBy">
-            <option value="newest">Сначала новые</option>
-            <option value="weightAsc">Остаток: по возрастанию</option>
-            <option value="weightDesc">Остаток: по убыванию</option>
-            <option value="brand">По производителю</option>
-          </select>
+    <!-- Фильтры и поиск -->
+    <section class="controls-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Поиск по бренду, цвету или заметке..." />
+      <select id="filterMaterial" class="filter-select">
+        <option value="ALL">Все материалы</option>
+        <option value="PLA">PLA</option>
+        <option value="PETG">PETG</option>
+        <option value="ABS">ABS</option>
+        <option value="ASA">ASA</option>
+        <option value="TPU">TPU</option>
+        <option value="Nylon">Nylon</option>
+        <option value="PC">PC</option>
+        <option value="Другой">Другой</option>
+      </select>
+      <select id="sortSelect" class="filter-select">
+        <option value="newest">Сначала новые</option>
+        <option value="weightAsc">Сначала заканчивающиеся</option>
+        <option value="weightDesc">Больше всего пластика</option>
+        <option value="brand">По производителю</option>
+      </select>
+    </section>
+
+    <!-- Список катушек -->
+    <section id="spoolsGrid" class="spools-grid"></section>
+  </main>
+
+  <!-- Модальное окно списания расхода -->
+  <div id="consumeModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeModalBackdrop"></div>
+    <div class="modal-content">
+      <h3>Списать расход пластика</h3>
+      <p id="modalSpoolTitle" class="modal-subtitle"></p>
+      <form id="consumeForm">
+        <input type="hidden" id="consumeSpoolId" />
+        <div class="form-group">
+          <label for="gramsUsed">Израсходовано по слайсеру (граммы)</label>
+          <input type="number" id="gramsUsed" min="1" step="1" placeholder="Например: 45" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn btn-secondary">Отмена</button>
+          <button type="submit" class="btn btn-primary">Списать граммы</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальное окно входа в Supabase -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeAuthBackdrop"></div>
+    <div class="modal-content">
+      <h3>Облачная синхронизация</h3>
+      <p id="authModalSubtitle" class="modal-subtitle">Войдите под своим Email и паролем из Supabase, чтобы синхронизировать катушки между устройствами.</p>
+      
+      <div id="loggedInBox" class="hidden">
+        <p class="user-info">Вы вошли как: <strong id="userEmailDisplay"></strong></p>
+        <div class="modal-actions" style="justify-content: space-between; margin-top: 16px;">
+          <button type="button" id="syncNowBtn" class="btn btn-secondary">Обновить из облака</button>
+          <button type="button" id="logoutBtn" class="btn btn-danger">Выйти</button>
         </div>
       </div>
 
-      <div id="spoolsList" class="spools-grid"></div>
-      <p id="emptyState" class="empty-state" hidden>Катушек пока нет. Добавьте первую выше.</p>
-    </section>
-  </main>
-
-  <dialog id="deductDialog" class="dialog">
-    <form method="dialog" id="deductForm" class="dialog__form">
-      <h3>Списать расход на печать</h3>
-      <p id="deductSpoolTitle" class="subtitle"></p>
-      <label>
-        <span>Вес модели / расход (г)</span>
-        <input type="number" id="deductAmount" min="1" step="1" required />
-      </label>
-      <div class="dialog__actions">
-        <button type="button" id="cancelDeductBtn" class="btn btn--secondary">Отмена</button>
-        <button type="submit" class="btn btn--primary">Списать</button>
-      </div>
-    </form>
-  </dialog>
+      <form id="authForm">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" placeholder="15golega10@gmail.com" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="authPassword">Пароль</label>
+          <input type="password" id="authPassword" placeholder="Ваш пароль" required />
+        </div>
+        <p id="authError" class="error-text hidden"></p>
+        <div class="modal-actions">
+          <button type="button" id="cancelAuthBtn" class="btn btn-secondary">Закрыть</button>
+          <button type="submit" class="btn btn-primary">Войти</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
