@@ -1,8 +1,8 @@
-// ==========================================
+	// ==========================================
 // НАСТРОЙКИ SUPABASE
 // ==========================================
 const SUPABASE_URL = "https://awdruhgpqdhxaxkvstui.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_zYrA-fvzyM1_5CBdOXDBXw_0TGQg";
+const SUPABASE_ANON_KEY = "sb_publishable_zYrA-fvzyMl_5CBdOXDBXw_0TGQgSc9";
 
 const LOCAL_STORAGE_KEY = "filament_tracker_spools_v1";
 const THEME_STORAGE_KEY = "filament_tracker_theme";
