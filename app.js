@@ -2,15 +2,50 @@
 // НАСТРОЙКИ SUPABASE
 // ==========================================
 const SUPABASE_URL = "https://awdruhgpqdhxaxkvstui.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_zYrA-fvzyMl_5CBdOXDBXw_0TGQgSc9";
+const SUPABASE_ANON_KEY = "sb_publishable_zYrA-fvzyM1_5CBdOXDBXw_0TGQg";
 
 const LOCAL_STORAGE_KEY = "filament_tracker_spools_v1";
+const THEME_STORAGE_KEY = "filament_tracker_theme";
 
+// ==========================================
+// УПРАВЛЕНИЕ ТЕМОЙ (СВЕТЛАЯ / ТЕМНАЯ)
+// ==========================================
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+
+function applyTheme(theme) {
+  if (theme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    themeToggleBtn.textContent = "☀️";
+    themeToggleBtn.title = "Включить светлую тему";
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    themeToggleBtn.textContent = "🌙";
+    themeToggleBtn.title = "Включить темную тему";
+  }
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+}
+
+const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+if (savedTheme) {
+  applyTheme(savedTheme);
+} else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+  applyTheme("dark");
+} else {
+  applyTheme("light");
+}
+
+themeToggleBtn.addEventListener("click", () => {
+  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+  applyTheme(isDark ? "light" : "dark");
+});
+
+// ==========================================
+// SUPABASE И ЛОГИКА УЧЕТА КАТУШЕК
+// ==========================================
 let supabaseClient = null;
 let currentUser = null;
 let spools = [];
 
-// Инициализация клиента Supabase, если ключ заполнен
 if (
   window.supabase &&
   SUPABASE_URL.startsWith("https://") &&
@@ -57,7 +92,6 @@ function saveLocalSpools() {
   localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(spools));
 }
 
-// Загрузка данных (из Supabase если авторизован, иначе из localStorage)
 async function loadSpools() {
   if (supabaseClient && currentUser) {
     setSyncBadge("syncing", "Синхронизация...");
@@ -208,7 +242,6 @@ function render() {
     .join("");
 }
 
-// Добавление новой катушки
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -268,7 +301,6 @@ form.addEventListener("submit", async (e) => {
   render();
 });
 
-// Удаление катушки
 window.deleteSpool = async function (id) {
   if (!confirm("Удалить эту катушку из базы?")) return;
 
@@ -288,7 +320,6 @@ window.deleteSpool = async function (id) {
   render();
 };
 
-// Модальное окно списания
 window.openConsumeModal = function (id) {
   const spool = spools.find((s) => s.id === id);
   if (!spool) return;
@@ -338,7 +369,6 @@ consumeForm.addEventListener("submit", async (e) => {
   closeConsumeModal();
 });
 
-// Экспорт и импорт JSON
 document.getElementById("exportBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(spools, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -391,7 +421,6 @@ document.getElementById("importInput").addEventListener("change", async (e) => {
   e.target.value = "";
 });
 
-// Авторизация Supabase
 function openAuthModal() {
   authError.classList.add("hidden");
   if (!supabaseClient) {
@@ -459,7 +488,6 @@ searchInput.addEventListener("input", render);
 filterMaterial.addEventListener("change", render);
 sortSelect.addEventListener("change", render);
 
-// Старт приложения: проверяем активную сессию
 async function initApp() {
   if (supabaseClient) {
     const { data } = await supabaseClient.auth.getSession();
