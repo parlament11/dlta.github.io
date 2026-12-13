@@ -1,0 +1,54 @@
+[
+  {
+    "id": "f15eb817-657b-4bef-998c-bfd5d2a4ade5",
+    "brand": "НИТ",
+    "material": "PETG",
+    "colorName": "Прозрачный",
+    "colorHex": "#9fa2a8",
+    "initialWeight": 1000,
+    "remainingWeight": 900,
+    "tempNozzle": "",
+    "tempBed": "",
+    "notes": "Высушенна 13.12.2026",
+    "createdAt": 1797187920916
+  },
+  {
+    "id": "f9043509-96cc-4754-b99e-873fe24251ed",
+    "brand": "НИТ",
+    "material": "PLA",
+    "colorName": "Черный",
+    "colorHex": "#000000",
+    "initialWeight": 1000,
+    "remainingWeight": 370,
+    "tempNozzle": "",
+    "tempBed": "",
+    "notes": "Высушенна 12.12.2026",
+    "createdAt": 1797187890467
+  },
+  {
+    "id": "6148273c-a057-494e-8502-657c87451d6e",
+    "brand": "НИТ",
+    "material": "PLA",
+    "colorName": "Темно-зеленый",
+    "colorHex": "#275110",
+    "initialWeight": 1000,
+    "remainingWeight": 950,
+    "tempNozzle": "",
+    "tempBed": "",
+    "notes": "Высушенна 13.12.2026",
+    "createdAt": 1797187840123
+  },
+  {
+    "id": "f84c542f-6efd-4972-87a7-62644a23dd0e",
+    "brand": "НИТ",
+    "material": "PETG",
+    "colorName": "Белый",
+    "colorHex": "#ffffff",
+    "initialWeight": 1000,
+    "remainingWeight": 450,
+    "tempNozzle": "210",
+    "tempBed": "55",
+    "notes": "высушена 12.12.2026",
+    "createdAt": 1797187796133
+  }
+]
